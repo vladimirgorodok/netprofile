@@ -1,5 +1,6 @@
 package com.example.netprofile.device
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -38,5 +39,23 @@ object ActionRunner {
             }
         }
         return Plan(steps, manual)
+    }
+
+    /**
+     * На некоторых прошивках нужный системный экран отсутствует.
+     * В этом случае открываем общие настройки, чтобы приложение не падало.
+     */
+    fun start(context: Context, intent: Intent): Boolean {
+        return try {
+            context.startActivity(intent)
+            true
+        } catch (e: ActivityNotFoundException) {
+            try {
+                context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                true
+            } catch (e2: ActivityNotFoundException) {
+                false
+            }
+        }
     }
 }

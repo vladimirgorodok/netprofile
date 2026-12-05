@@ -1,9 +1,9 @@
 package com.example.netprofile
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,22 +16,29 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.netprofile.device.ActionRunner
 import com.example.netprofile.device.DeviceReader
 import com.example.netprofile.device.Step
@@ -39,6 +46,7 @@ import com.example.netprofile.domain.Check
 import com.example.netprofile.domain.Role
 import com.example.netprofile.domain.Rules
 import com.example.netprofile.domain.Status
+import com.example.netprofile.router.RouterActivity
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,7 +62,7 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun App() {
-        var role by remember { mutableStateOf<Role?>(null) }
+        var role by rememberSaveable { mutableStateOf<Role?>(null) }
         val current = role
         if (current == null) {
             RolePicker(onPick = { role = it })
@@ -86,7 +94,16 @@ private fun RolePicker(onPick: (Role) -> Unit) {
 @Composable
 private fun ChecksScreen(role: Role, onBack: () -> Unit) {
     val context = LocalContext.current
-    val checks = remember(role) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var refreshKey by remember { mutableIntStateOf(0) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) refreshKey++
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val checks = remember(role, refreshKey) {
         Rules.evaluate(role, DeviceReader.read(context))
     }
     val selected = remember(role) {
@@ -100,6 +117,13 @@ private fun ChecksScreen(role: Role, onBack: () -> Unit) {
             if (role == Role.SHARE) "Раздача интернета" else "Приём интернета",
             style = MaterialTheme.typography.headlineSmall,
         )
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = { context.startActivity(Intent(context, RouterActivity::class.java)) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Роутер: устройства и трафик")
+        }
         Spacer(Modifier.height(8.dp))
 
         LazyColumn(
@@ -127,7 +151,7 @@ private fun ChecksScreen(role: Role, onBack: () -> Unit) {
                     onClick = {
                         val chosen = checks.filter { it.id in selected && it.canApply }
                         queue.addAll(ActionRunner.plan(context, chosen).steps)
-                        queue.firstOrNull()?.let { context.startActivity(it.intent) }
+                        queue.firstOrNull()?.let { ActionRunner.start(context, it.intent) }
                     },
                     enabled = selected.any { id -> checks.any { it.id == id && it.canApply } },
                 ) { Text("Выполнить") }
@@ -135,7 +159,7 @@ private fun ChecksScreen(role: Role, onBack: () -> Unit) {
                 Button(
                     onClick = {
                         queue.removeAt(0)
-                        queue.firstOrNull()?.let { context.startActivity(it.intent) }
+                        queue.firstOrNull()?.let { ActionRunner.start(context, it.intent) }
                     },
                 ) {
                     Text(if (queue.size > 1) "Далее (${queue.size - 1} осталось)" else "Готово")
@@ -153,7 +177,10 @@ private fun CheckCard(check: Check, checked: Boolean, onToggle: (Boolean) -> Uni
         Status.BAD -> Color(0xFFFFEBEE) to "Неправильно"
         Status.INFO -> Color(0xFFE3F2FD) to "Проверьте вручную"
     }
-    Card(modifier = Modifier.fillMaxWidth().background(bg)) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = bg),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
