@@ -9,11 +9,11 @@ import java.io.File
 val releaseKeystore: String? = System.getenv("KEYSTORE_PATH")?.takeIf { File(it).exists() }
 
 android {
-    namespace = "com.example.netprofile"
+    namespace = "ru.vladimirgorodok.netprofile"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.netprofile"
+        applicationId = "ru.vladimirgorodok.netprofile"
         minSdk = 26
         targetSdk = 35
         versionCode = 2

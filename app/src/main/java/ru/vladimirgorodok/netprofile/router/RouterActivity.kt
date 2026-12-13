@@ -1,4 +1,4 @@
-package com.example.netprofile.router
+package ru.vladimirgorodok.netprofile.router
 
 import android.content.Intent
 import android.os.Bundle

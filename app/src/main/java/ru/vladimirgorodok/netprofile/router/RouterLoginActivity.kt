@@ -1,4 +1,4 @@
-package com.example.netprofile.router
+package ru.vladimirgorodok.netprofile.router
 
 import android.annotation.SuppressLint
 import android.os.Bundle

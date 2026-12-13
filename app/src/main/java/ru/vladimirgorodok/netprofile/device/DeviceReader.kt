@@ -1,4 +1,4 @@
-package com.example.netprofile.device
+package ru.vladimirgorodok.netprofile.device
 
 import android.content.ContentResolver
 import android.content.Context
@@ -6,9 +6,9 @@ import android.net.ConnectivityManager
 import android.net.wifi.WifiManager
 import android.os.PowerManager
 import android.provider.Settings
-import com.example.netprofile.domain.PrivateDns
-import com.example.netprofile.domain.Rules
-import com.example.netprofile.domain.Snapshot
+import ru.vladimirgorodok.netprofile.domain.PrivateDns
+import ru.vladimirgorodok.netprofile.domain.Rules
+import ru.vladimirgorodok.netprofile.domain.Snapshot
 
 object DeviceReader {
 

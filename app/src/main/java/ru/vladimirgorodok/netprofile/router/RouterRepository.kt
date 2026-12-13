@@ -1,4 +1,4 @@
-package com.example.netprofile.router
+package ru.vladimirgorodok.netprofile.router
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

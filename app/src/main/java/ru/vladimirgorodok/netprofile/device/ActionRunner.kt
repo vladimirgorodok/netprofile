@@ -1,12 +1,12 @@
-package com.example.netprofile.device
+package ru.vladimirgorodok.netprofile.device
 
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import com.example.netprofile.domain.Apply
-import com.example.netprofile.domain.Check
+import ru.vladimirgorodok.netprofile.domain.Apply
+import ru.vladimirgorodok.netprofile.domain.Check
 
 /** Шаг выполнения: системный экран, который открывается по одному. */
 data class Step(val check: Check, val intent: Intent)

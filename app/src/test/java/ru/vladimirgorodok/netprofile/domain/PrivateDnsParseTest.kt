@@ -1,4 +1,4 @@
-package com.example.netprofile.domain
+package ru.vladimirgorodok.netprofile.domain
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

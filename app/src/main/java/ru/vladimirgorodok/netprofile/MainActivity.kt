@@ -1,4 +1,4 @@
-package com.example.netprofile
+package ru.vladimirgorodok.netprofile
 
 import android.content.Intent
 import android.os.Bundle
@@ -39,14 +39,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.example.netprofile.device.ActionRunner
-import com.example.netprofile.device.DeviceReader
-import com.example.netprofile.device.Step
-import com.example.netprofile.domain.Check
-import com.example.netprofile.domain.Role
-import com.example.netprofile.domain.Rules
-import com.example.netprofile.domain.Status
-import com.example.netprofile.router.RouterActivity
+import ru.vladimirgorodok.netprofile.device.ActionRunner
+import ru.vladimirgorodok.netprofile.device.DeviceReader
+import ru.vladimirgorodok.netprofile.device.Step
+import ru.vladimirgorodok.netprofile.domain.Check
+import ru.vladimirgorodok.netprofile.domain.Role
+import ru.vladimirgorodok.netprofile.domain.Rules
+import ru.vladimirgorodok.netprofile.domain.Status
+import ru.vladimirgorodok.netprofile.router.RouterActivity
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

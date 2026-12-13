@@ -1,4 +1,4 @@
-package com.example.netprofile.router
+package ru.vladimirgorodok.netprofile.router
 
 enum class Transport { WIFI, ETHERNET, OTHER }
 

@@ -1,4 +1,4 @@
-package com.example.netprofile.domain
+package ru.vladimirgorodok.netprofile.domain
 
 enum class Role { SHARE, RECEIVE }
 
